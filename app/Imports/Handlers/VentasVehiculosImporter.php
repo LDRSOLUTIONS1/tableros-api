@@ -3,10 +3,10 @@
 namespace App\Imports\Handlers;
 
 use App\Contracts\ExcelSourceImporter;
+use App\Support\ExcelValidation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use App\Support\ExcelValidation;
 use Illuminate\Validation\ValidationException;
 
 class VentasVehiculosImporter implements ExcelSourceImporter
@@ -14,21 +14,21 @@ class VentasVehiculosImporter implements ExcelSourceImporter
     public function templateHeadings(): array
     {
         return [
-            'tema',
-            'ano',
-            'mes',
+            'Tema',
+            'Año',
+            'Mes',
             'mes_numero',
-            'marca',
-            'modelo',
-            'tipo',
-            'segmentoinegi',
-            'origen',
-            'pais_origen',
-            'cantidad',
-            'mercadoinegi',
-            'marcamercadofoton',
-            'unidadfotoninegi',
-            'seg_p_v',
+            'Marca',
+            'Modelo',
+            'Tipo',
+            'SegmentoInegi',
+            'Origen',
+            'País_origen',
+            'Cantidad',
+            'MercadoInegi',
+            'MarcaMercadoFoton',
+            'UnidadFotonInegi',
+            'Seg_P&V',
         ];
     }
 
@@ -49,7 +49,7 @@ class VentasVehiculosImporter implements ExcelSourceImporter
             'mercadoinegi',
             'marcamercadofoton',
             'unidadfotoninegi',
-            'seg_p_v',
+            'seg_pv',
         ];
     }
 
@@ -62,11 +62,11 @@ class VentasVehiculosImporter implements ExcelSourceImporter
             $row = collect($row)->toArray();
 
             $hasData = collect($row)->contains(
-                fn($value) => $value !== null
+                fn ($value) => $value !== null
                     && trim((string) $value) !== ''
             );
 
-            if (!$hasData) {
+            if (! $hasData) {
                 continue;
             }
 
@@ -114,38 +114,44 @@ class VentasVehiculosImporter implements ExcelSourceImporter
                     $row['unidadfotoninegi'] ?? null
                 ),
                 'seg_p_v' => $this->textOrNull(
-                    $row['seg_p_v'] ?? null
+                    $row['seg_pv'] ?? null
                 ),
             ];
 
             $rules = [
-                'tema'                => 'required',
-                'anio'                => 'nullable',
-                'mes'                 => 'nullable',
-                'numero_mes'          => 'nullable',
-                'marca'               => 'nullable',
-                'modelo'              => 'nullable',
-                'tipo'                => 'nullable',
-                'segmento_inegi'      => 'nullable',
-                'origen'              => 'nullable',
-                'pais_origen'         => 'nullable',
-                'cantidad'            => 'nullable',
-                'mercado_inegi'       => 'nullable',
+                'tema' => 'required',
+                'anio' => 'nullable',
+                'mes' => 'nullable',
+                'numero_mes' => 'nullable',
+                'marca' => 'nullable',
+                'modelo' => 'nullable',
+                'tipo' => 'nullable',
+                'segmento_inegi' => 'nullable',
+                'origen' => 'nullable',
+                'pais_origen' => 'nullable',
+                'cantidad' => 'nullable',
+                'mercado_inegi' => 'nullable',
                 'marca_mercado_foton' => 'nullable',
-                'unidad_foton_inegi'  => 'nullable',
-                'seg_p_v'             => 'nullable',
+                'unidad_foton_inegi' => 'nullable',
+                'seg_p_v' => 'nullable',
             ];
 
             $attributes = [
-                'anio'                  => 'año',
-                'numero_mes'            => 'mes número',
-                'segmento_inegi'        => 'segmento INEGI',
-                'pais_origen'           => 'país de origen',
-                'cantidad'              => 'cantidad',
-                'mercado_inegi'         => 'mercado INEGI',
-                'marca_mercado_foton'   => 'marca mercado Foton',
-                'unidad_foton_inegi'    => 'unidad Foton INEGI',
-                'seg_p_v'               => 'segmento P y V',
+                'tema' => 'Tema',
+                'anio' => 'Año',
+                'mes' => 'Mes',
+                'numero_mes' => 'mes_numero',
+                'marca' => 'Marca',
+                'modelo' => 'Modelo',
+                'tipo' => 'Tipo',
+                'segmento_inegi' => 'SegmentoInegi',
+                'origen' => 'Origen',
+                'pais_origen' => 'País_origen',
+                'cantidad' => 'Cantidad',
+                'mercado_inegi' => 'MercadoInegi',
+                'marca_mercado_foton' => 'MarcaMercadoFoton',
+                'unidad_foton_inegi' => 'UnidadFotonInegi',
+                'seg_p_v' => 'Seg_P&V',
             ];
 
             $validator = Validator::make(
@@ -159,9 +165,9 @@ class VentasVehiculosImporter implements ExcelSourceImporter
                 throw ValidationException::withMessages([
                     'archivo' => [
                         'Error en la fila Excel '
-                            . ($index + 2)
-                            . ': '
-                            . implode(' ', $validator->errors()->all()),
+                            .($index + 2)
+                            .': '
+                            .implode(' ', $validator->errors()->all()),
                     ],
                 ]);
             }
@@ -279,7 +285,7 @@ class VentasVehiculosImporter implements ExcelSourceImporter
         }
 
         if (
-            !is_numeric($value)
+            ! is_numeric($value)
             || (float) $value != (int) $value
         ) {
             return null;
