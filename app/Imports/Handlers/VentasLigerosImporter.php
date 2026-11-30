@@ -116,10 +116,10 @@ class VentasLigerosImporter implements ExcelSourceImporter
                     $row['unidadfotoninegi'] ?? null
                 ),
                 'seg_pv' => $this->textOrNull(
-                    $row['seg_p_v'] ?? null
+                    $row['seg_p&v'] ?? null
                 ),
                 'origen_2' => $this->textOrNull(
-                    $row['origen_2'] ?? null
+                    $row['origen/2'] ?? null
                 ),
             ];
 
