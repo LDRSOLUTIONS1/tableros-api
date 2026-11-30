@@ -46,23 +46,16 @@ class ImportacionesController extends Controller
 
     public function show($id)
     {
-        $importacion = ExcelSource::with([
-            'versions',
-            'versions.importedBy:id,name,email',
-            'versions.exportacionVehiculos',
-            'currentVersion'
-
-        ])
-            ->select(
-                'id',
-                'codigo',
-                'nombre',
-                'descripcion',
-                'current_version_id',
-                'estado',
-                'created_at',
-                'updated_at',
-            )
+        $importacion = ExcelSource::select(
+            'id',
+            'codigo',
+            'nombre',
+            'descripcion',
+            'current_version_id',
+            'estado',
+            'created_at',
+            'updated_at',
+        )
             ->where('id', $id)
             ->activos()
             ->firstOrFail();
@@ -75,7 +68,7 @@ class ImportacionesController extends Controller
         $importacion = ExcelSource::activos()
             ->findOrFail($id);
 
-        $validated = $this->validateImportaciones($request, $id);;
+        $validated = $this->validateImportaciones($request, $id);
 
         $importacion->update($validated);
 
@@ -92,7 +85,7 @@ class ImportacionesController extends Controller
                 'codigo'        => 'nullable|string|max:255',
                 'nombre'        => 'required|string|max:255|unique:excel_sources,nombre,' . $id,
                 'descripcion'   => 'nullable|string|max:500',
-                'estado'        => 'nullable|integer|in:1,2,3',
+                'estado'        => 'nullable|integer|in:0,1,2',
             ],
             [
                 'codigo.max'      => 'El codigo no puede tener más de 255 caracteres',
