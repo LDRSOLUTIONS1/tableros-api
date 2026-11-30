@@ -3,9 +3,9 @@
 namespace App\Imports\Handlers;
 
 use App\Contracts\ExcelSourceImporter;
+use App\Support\ExcelValidation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use App\Support\ExcelValidation;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -14,22 +14,22 @@ class VentasLigerosImporter implements ExcelSourceImporter
     public function templateHeadings(): array
     {
         return [
-            'tema',
-            'ano',
-            'mes',
+            'Tema',
+            'Año',
+            'Mes',
             'mes_numero',
-            'marca',
-            'modelo',
-            'tipo',
-            'segmentoinegi',
-            'origen',
-            'pais_origen',
-            'cantidad',
-            'mercadoinegi',
-            'marcamercadofoton',
-            'unidadfotoninegi',
-            'seg_p_v',
-            'origen_2',
+            'Marca',
+            'Modelo',
+            'Tipo',
+            'SegmentoInegi',
+            'Origen',
+            'País_origen',
+            'Cantidad',
+            'MercadoInegi',
+            'MarcaMercadoFoton',
+            'UnidadFotonInegi',
+            'Seg_P&V',
+            'Origen/2',
         ];
     }
 
@@ -50,8 +50,8 @@ class VentasLigerosImporter implements ExcelSourceImporter
             'mercadoinegi',
             'marcamercadofoton',
             'unidadfotoninegi',
-            'seg_p_v',
-            'origen_2',
+            'seg_pv',
+            'origen2',
         ];
     }
 
@@ -64,11 +64,11 @@ class VentasLigerosImporter implements ExcelSourceImporter
             $row = collect($row)->toArray();
 
             $hasData = collect($row)->contains(
-                fn($value) => $value !== null
+                fn ($value) => $value !== null
                     && trim((string) $value) !== ''
             );
 
-            if (!$hasData) {
+            if (! $hasData) {
                 continue;
             }
 
@@ -116,43 +116,49 @@ class VentasLigerosImporter implements ExcelSourceImporter
                     $row['unidadfotoninegi'] ?? null
                 ),
                 'seg_pv' => $this->textOrNull(
-                    $row['seg_p&v'] ?? null
+                    $row['seg_pv'] ?? null
                 ),
                 'origen_2' => $this->textOrNull(
-                    $row['origen/2'] ?? null
+                    $row['origen2'] ?? null
                 ),
             ];
 
             $rules = [
-                'tema'                => 'required',
-                'anio'                => 'nullable',
-                'mes'                 => 'nullable',
-                'mes_numero'          => 'nullable',
-                'marca'               => 'nullable',
-                'modelo'              => 'nullable',
-                'tipo'                => 'nullable',
-                'segmento_inegi'      => 'nullable',
-                'origen'              => 'nullable',
-                'pais_origen'         => 'nullable',
-                'cantidad'            => 'nullable',
-                'mercado_inegi'       => 'nullable',
+                'tema' => 'required',
+                'anio' => 'nullable',
+                'mes' => 'nullable',
+                'mes_numero' => 'nullable',
+                'marca' => 'nullable',
+                'modelo' => 'nullable',
+                'tipo' => 'nullable',
+                'segmento_inegi' => 'nullable',
+                'origen' => 'nullable',
+                'pais_origen' => 'nullable',
+                'cantidad' => 'nullable',
+                'mercado_inegi' => 'nullable',
                 'marca_mercado_foton' => 'nullable',
-                'unidad_foton_inegi'  => 'nullable',
-                'seg_pv'              => 'nullable',
-                'origen_2'            => 'nullable',
+                'unidad_foton_inegi' => 'nullable',
+                'seg_pv' => 'nullable',
+                'origen_2' => 'nullable',
             ];
 
             $attributes = [
-                'anio'                  => 'año',
-                'mes_numero'            => 'mes número',
-                'segmento_inegi'        => 'segmento INEGI',
-                'pais_origen'           => 'país de origen',
-                'cantidad'              => 'cantidad',
-                'mercado_inegi'         => 'mercado INEGI',
-                'marca_mercado_foton'   => 'marca mercado Foton',
-                'unidad_foton_inegi'    => 'unidad Foton INEGI',
-                'seg_pv'                => 'segmento P y V',
-                'origen_2'              => 'origen 2',
+                'tema' => 'Tema',
+                'anio' => 'Año',
+                'mes' => 'Mes',
+                'mes_numero' => 'mes_numero',
+                'marca' => 'Marca',
+                'modelo' => 'Modelo',
+                'tipo' => 'Tipo',
+                'segmento_inegi' => 'SegmentoInegi',
+                'origen' => 'Origen',
+                'pais_origen' => 'País_origen',
+                'cantidad' => 'Cantidad',
+                'mercado_inegi' => 'MercadoInegi',
+                'marca_mercado_foton' => 'MarcaMercadoFoton',
+                'unidad_foton_inegi' => 'UnidadFotonInegi',
+                'seg_pv' => 'Seg_P&V',
+                'origen_2' => 'Origen/2',
             ];
 
             $validator = Validator::make(
@@ -166,9 +172,9 @@ class VentasLigerosImporter implements ExcelSourceImporter
                 throw ValidationException::withMessages([
                     'archivo' => [
                         'Error en la fila Excel '
-                            . ($index + 2)
-                            . ': '
-                            . implode(
+                            .($index + 2)
+                            .': '
+                            .implode(
                                 ' ',
                                 $validator->errors()->all()
                             ),
@@ -177,36 +183,41 @@ class VentasLigerosImporter implements ExcelSourceImporter
             }
 
             $data = $validator->validated();
+            $data['cantidad'] = (int) ($data['cantidad'] ?? 0);
 
             $identity = [
                 'tema' => $this->normalizeIdentityText(
-                    $data['tema']
+                    $data['tema'] ?? null
                 ),
-                'anio' => (int) $data['anio'],
-                'mes_numero' => (int) $data['mes_numero'],
+                'anio' => isset($data['anio'])
+                    ? (int) $data['anio']
+                    : null,
+                'mes_numero' => isset($data['mes_numero'])
+                    ? (int) $data['mes_numero']
+                    : null,
                 'marca' => $this->normalizeIdentityText(
-                    $data['marca']
+                    $data['marca'] ?? null
                 ),
                 'modelo' => $this->normalizeIdentityText(
-                    $data['modelo']
+                    $data['modelo'] ?? null
                 ),
                 'tipo' => $this->normalizeIdentityText(
-                    $data['tipo']
+                    $data['tipo'] ?? null
                 ),
                 'segmento_inegi' => $this->normalizeIdentityText(
-                    $data['segmento_inegi']
+                    $data['segmento_inegi'] ?? null
                 ),
                 'origen' => $this->normalizeIdentityText(
-                    $data['origen']
+                    $data['origen'] ?? null
                 ),
                 'pais_origen' => $this->normalizeIdentityText(
-                    $data['pais_origen']
+                    $data['pais_origen'] ?? null
                 ),
                 'mercado_inegi' => $this->normalizeIdentityText(
-                    $data['mercado_inegi']
+                    $data['mercado_inegi'] ?? null
                 ),
                 'marca_mercado_foton' => $this->normalizeIdentityText(
-                    $data['marca_mercado_foton']
+                    $data['marca_mercado_foton'] ?? null
                 ),
                 'unidad_foton_inegi' => $this->normalizeIdentityText(
                     $data['unidad_foton_inegi'] ?? null
@@ -314,7 +325,7 @@ class VentasLigerosImporter implements ExcelSourceImporter
         }
 
         if (
-            !is_numeric($value)
+            ! is_numeric($value)
             || (float) $value != (int) $value
         ) {
             return null;
