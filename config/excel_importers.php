@@ -16,6 +16,13 @@ use App\Imports\Handlers\SegmentoFotonImporter;
 use App\Imports\Handlers\Ventas_LigerosImporter;
 use App\Imports\Handlers\VentasVehiculosEcologicosImporter;
 
+use App\Imports\Handlers\EmplacamientosImporter;
+use App\Imports\Handlers\BaseIdentificacionClustersImporter;
+use App\Imports\Handlers\InventariosImporter;
+use App\Imports\Handlers\ProduccionPdnImporter;
+use App\Imports\Handlers\RetailImporter;
+use App\Imports\Handlers\WholesaleImporter;
+
 
 
 return [
@@ -35,6 +42,13 @@ return [
     'VENTAS_LIGEROS'                => Ventas_LigerosImporter::class,
     'VENTASVEHICULOSECOLOGICOS'     => VentasVehiculosEcologicosImporter::class,
 
+    'EMPLACAMIENTOS'                => EmplacamientosImporter::class,
+    'BASEIDENTIFICACIONCLUSTERS'    => BaseIdentificacionClustersImporter::class,
+
+    'INVENTARIOS'                   => InventariosImporter::class,
+    'PRODUCCION_PDN'                => ProduccionPdnImporter::class,
+    'RETAIL'                        => RetailImporter::class,
+    'WHOLESALE'                     => WholesaleImporter::class,
 
 
 ];

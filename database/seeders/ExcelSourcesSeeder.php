@@ -13,6 +13,7 @@ class ExcelSourcesSeeder extends Seeder
             // TABLERO: VENTAS DE VEHÍCULOS LIGEROS
             [
                 'codigo' => 'EXPORTACION',
+        
                 'nombre' => 'Exportación de vehículos',
                 'descripcion' => 'Archivo de exportación utilizado en la página Producción y Expo.',
             ],
@@ -74,6 +75,42 @@ class ExcelSourcesSeeder extends Seeder
                 'codigo' => 'VENTASVEHICULOSECOLOGICOS',
                 'nombre' => 'Ventas de vehículos ecológicos',
                 'descripcion' => 'Archivo utilizado en la página Ecológicos.',
+            ],
+
+            // EMPLACAMIENTOS
+            [
+                'codigo' => 'EMPLACAMIENTOS',
+                'nombre' => 'Emplacamientos',
+                'descripcion' => 'Archivo de emplacamientos por empresa, estado, marca, clase y estructura.',
+            ],
+
+            // BASE DE IDENTIFICACIÓN DE CLUSTERS
+            [
+                'codigo' => 'BASEIDENTIFICACIONCLUSTERS',
+                'nombre' => 'Base de identificación de clusters',
+                'descripcion' => 'Directorio de distribuidores y puntos de venta por fabricante, ubicación y segmento.',
+            ],
+
+            // VENTAS (RETAIL, WS), PRODUCCIÓN E INVENTARIO
+            [
+                'codigo' => 'INVENTARIOS',
+                'nombre' => 'Inventarios',
+                'descripcion' => 'Inventario de unidades por distribuidor, VIN, modelo, estatus y periodo.',
+            ],
+            [
+                'codigo' => 'PRODUCCION_PDN',
+                'nombre' => 'Producción (PDN)',
+                'descripcion' => 'Registro de producción de unidades por VIN, origen, fechas de recepción/producción y segmento.',
+            ],
+            [
+                'codigo' => 'RETAIL',
+                'nombre' => 'Retail',
+                'descripcion' => 'Ventas retail a cliente final por distribuidor, VIN, facturación y modelo.',
+            ],
+            [
+                'codigo' => 'WHOLESALE',
+                'nombre' => 'Wholesale (WS)',
+                'descripcion' => 'Ventas mayoreo (wholesale) por cliente, VIN relacionado, segmento y ubicación.',
             ],
         ];
 

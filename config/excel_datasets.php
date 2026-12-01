@@ -16,6 +16,13 @@ use App\Models\SegmentoFoton;
 use App\Models\Ventas_Ligeros;
 use App\Models\VentasVehiculosEcologicos;
 
+use App\Models\Emplacamientos;
+use App\Models\BaseIdentificacionClusters;
+use App\Models\Inventarios;
+use App\Models\ProduccionPdn;
+use App\Models\Retail;
+use App\Models\Wholesale;
+
 return [
     'EXPORTACION' => [
         'model' => ExportacionVehiculo::class,
@@ -72,5 +79,30 @@ return [
         'label' => 'Ventas de Vehículos Ecologicos',
     ],
 
+    'EMPLACAMIENTOS' => [
+        'model' => Emplacamientos::class,
+        'label' => 'Emplacamientos',
+    ],
+    'BASEIDENTIFICACIONCLUSTERS' => [
+        'model' => BaseIdentificacionClusters::class,
+        'label' => 'Base de identificación de clusters',
+    ],
+
+    'INVENTARIOS' => [
+        'model' => Inventarios::class,
+        'label' => 'Inventarios',
+    ],
+    'PRODUCCION_PDN' => [
+        'model' => ProduccionPdn::class,
+        'label' => 'Producción (PDN)',
+    ],
+    'RETAIL' => [
+        'model' => Retail::class,
+        'label' => 'Ventas Retail',
+    ],
+    'WHOLESALE' => [
+        'model' => Wholesale::class,
+        'label' => 'Ventas Wholesale (WS)',
+    ],
 
 ];
