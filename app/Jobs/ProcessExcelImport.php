@@ -2,9 +2,10 @@
 
 namespace App\Jobs;
 
+use App\Contracts\FormatsExcelHeadings;
+use App\Imports\ExcelRowsReader;
 use App\Models\ExcelImportVersion;
 use App\Models\ExcelSource;
-use App\Imports\ExcelRowsReader;
 use App\Support\XlsxTrailingRowsCleaner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\Imports\HeadingRowFormatter;
 use Throwable;
 
 class ProcessExcelImport implements ShouldQueue
@@ -26,8 +28,7 @@ class ProcessExcelImport implements ShouldQueue
         public int $versionId,
         public string $handlerClass,
         public string $extension
-    ) {
-    }
+    ) {}
 
     public function handle(): void
     {
@@ -36,11 +37,12 @@ class ProcessExcelImport implements ShouldQueue
 
         $version = ExcelImportVersion::find($this->versionId);
 
-        if (!$version || $version->status !== 'processing') {
+        if (! $version || $version->status !== 'processing') {
             return;
         }
 
         $tempImportPath = null;
+        $customHeadingFormatter = false;
 
         try {
             $originalPath = Storage::disk('local')->path(
@@ -56,14 +58,27 @@ class ProcessExcelImport implements ShouldQueue
                 $importPath = $tempImportPath;
             }
 
-            $reader = new ExcelRowsReader();
+            $handler = app($this->handlerClass);
+
+            // Permite que el importador defina su propia normalización
+            // de encabezados (p. ej. para evitar colisiones con símbolos).
+            if ($handler instanceof FormatsExcelHeadings) {
+                HeadingRowFormatter::extend(
+                    'excel_source_importer',
+                    fn ($value, $key) => $handler->formatHeading($value, $key)
+                );
+                HeadingRowFormatter::default('excel_source_importer');
+                $customHeadingFormatter = true;
+            }
+
+            $reader = new ExcelRowsReader;
 
             Excel::import($reader, $importPath);
 
             $rows = $reader->rows
                 ->filter(function ($row) {
                     return collect($row)->contains(
-                        fn($value) => $value !== null
+                        fn ($value) => $value !== null
                             && trim((string) $value) !== ''
                     );
                 })
@@ -78,7 +93,6 @@ class ProcessExcelImport implements ShouldQueue
                 ]);
             }
 
-            $handler = app($this->handlerClass);
             $firstRow = collect($rows->first())->toArray();
 
             $missing = array_diff(
@@ -86,11 +100,11 @@ class ProcessExcelImport implements ShouldQueue
                 array_keys($firstRow)
             );
 
-            if (!empty($missing)) {
+            if (! empty($missing)) {
                 throw ValidationException::withMessages([
                     'archivo' => [
                         'Faltan las columnas requeridas: '
-                            . implode(', ', $missing),
+                            .implode(', ', $missing),
                     ],
                 ]);
             }
@@ -135,6 +149,12 @@ class ProcessExcelImport implements ShouldQueue
 
             $this->markFailed($version, $e->getMessage());
         } finally {
+            // El formateador es estático: restaurarlo para no afectar
+            // a otras importaciones procesadas por el mismo worker.
+            if ($customHeadingFormatter) {
+                HeadingRowFormatter::reset();
+            }
+
             if ($tempImportPath && is_file($tempImportPath)) {
                 @unlink($tempImportPath);
             }

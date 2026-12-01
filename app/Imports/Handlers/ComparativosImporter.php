@@ -3,65 +3,94 @@
 namespace App\Imports\Handlers;
 
 use App\Contracts\ExcelSourceImporter;
+use App\Contracts\FormatsExcelHeadings;
+use App\Support\ExcelValidation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use App\Support\ExcelValidation;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-class ComparativosImporter implements ExcelSourceImporter
+class ComparativosImporter implements ExcelSourceImporter, FormatsExcelHeadings
 {
+    /**
+     * Encabezados que con el slug por defecto colisionan o pierden
+     * significado al quitar "$", "/" y paréntesis (p. ej. "Range$" y
+     * "Range" producirían ambos "range"). Llave: encabezado en minúsculas
+     * y sin espacios.
+     */
+    private const HEADING_ALIASES = [
+        'range$' => 'range_price',
+        'chargingtime(hrs)' => 'charging_time_hours',
+        'towingcapacity/$' => 'towing_capacity_price',
+        '$/hp' => 'price_per_hp',
+        '$/lb-pie' => 'price_per_lb_pie',
+        'payload/$' => 'payload_per_dollar',
+    ];
+
+    public function formatHeading(mixed $value, int|string|null $key): mixed
+    {
+        if ($value === null || trim((string) $value) === '') {
+            return $key;
+        }
+
+        $heading = trim((string) $value);
+        $lookup = mb_strtolower(preg_replace('/\s+/u', '', $heading), 'UTF-8');
+
+        return self::HEADING_ALIASES[$lookup] ?? Str::slug($heading, '_');
+    }
+
     public function templateHeadings(): array
     {
         return [
             'id',
-            'company',
-            'model',
-            'version',
-            'year',
-            'price',
-            'bonus',
-            'price_with_bonus',
-            'sales_model_ytd_2025',
-            'sales_version_ytd_2025',
-            'market_share_by_segment',
-            'foton',
-            'origin',
-            'avaliable',
-            'segment',
-            'sub_segment',
-            'bodywork',
-            'drive',
-            'energy_system',
-            'engine_baterry',
-            'displacement',
-            'battery_capacity_kwh',
-            'transmission',
-            'turbo',
-            'autonomy',
-            'aceleration_time',
-            'maximum_speed',
-            'hp',
-            'lb_ft',
-            'long',
-            'tank',
-            'payload_capacity',
-            'towing_capacity',
-            'seats',
-            'vol_m3',
-            'class',
-            'gwv',
-            'emission_standard',
-            'range',
-            'range_price',
-            'charging_time_hours',
-            'towing_capacity_price',
-            'price_per_hp',
-            'price_per_lb_pie',
-            'payload_per_dollar',
-            'n_airbags',
-            'n_adas',
-            'engine_brand',
+            'Company',
+            'Model',
+            'Version',
+            'Year',
+            'Price',
+            'Bonus',
+            'Price_With_Bonus',
+            'Sales Model YTD 2025',
+            'Sales Version YTD 2025',
+            'Market_Share_By_Segment',
+            'Foton',
+            'Origin',
+            'Avaliable',
+            'Segment',
+            'Sub Segment',
+            'Bodywork',
+            'Drive',
+            'Energy System',
+            'Engine_Baterry',
+            'Displacement',
+            'Battery Capacity (kW/h)',
+            'Transmission',
+            'Turbo',
+            'Autonomy',
+            'Aceleration Time',
+            'Maximum Speed',
+            'HP',
+            'LB-FT',
+            'Long',
+            'Tank',
+            'Payload Capacity',
+            'Towing Capacity',
+            'Seats',
+            'Vol M3',
+            'Class',
+            'GWV',
+            'Emission Standard',
+            'Range',
+            'Range$',
+            'ChargingTime(Hrs)',
+            'Towing Capacity/$',
+            '$/HP',
+            '$/LB-PIE',
+            'Payload/$',
+            'N. Airbags',
+            'N. ADAS',
+            'Engine Brand',
         ];
     }
 
@@ -128,11 +157,11 @@ class ComparativosImporter implements ExcelSourceImporter
             $row = collect($row)->toArray();
 
             $hasData = collect($row)->contains(
-                fn($value) => $value !== null
+                fn ($value) => $value !== null
                     && trim((string) $value) !== ''
             );
 
-            if (!$hasData) {
+            if (! $hasData) {
                 continue;
             }
 
@@ -284,65 +313,65 @@ class ComparativosImporter implements ExcelSourceImporter
             ];
 
             $rules = [
-                'codigo'                    => 'nullable',
-                'company'                   => 'required',
-                'model'                     => 'nullable',
-                'version'                   => 'nullable',
-                'year'                      => 'nullable',
-                'price'                     => 'nullable',
-                'bonus'                     => 'nullable',
-                'price_with_bonus'          => 'nullable',
-                'sales_model_ytd_2025'      => 'nullable',
-                'sales_version_ytd_2025'    => 'nullable',
-                'market_share_by_segment'   => 'nullable',
-                'foton'                     => 'nullable',
-                'origin'                    => 'nullable',
-                'avaliable'                 => 'nullable',
-                'segment'                   => 'nullable',
-                'sub_segment'               => 'nullable',
-                'bodywork'                  => 'nullable',
-                'drive'                     => 'nullable',
-                'energy_system'             => 'nullable',
-                'engine_baterry'            => 'nullable',
-                'displacement'              => 'nullable',
-                'battery_capacity_kw_h'     => 'nullable',
-                'transmission'              => 'nullable',
-                'turbo'                     => 'nullable',
-                'autonomy'                  => 'nullable',
-                'aceleration_time'          => 'nullable',
-                'maximum_speed'             => 'nullable',
-                'hp'                        => 'nullable',
-                'lb_ft'                     => 'nullable',
-                'long'                      => 'nullable',
-                'tank'                      => 'nullable',
-                'payload_capacity'          => 'nullable',
-                'towing_capacity'           => 'nullable',
-                'seats'                     => 'nullable',
-                'vol_m3'                    => 'nullable',
-                'class'                     => 'nullable',
-                'gwv'                       => 'nullable',
-                'emission_standard'         => 'nullable',
-                'range'                     => 'nullable',
-                'range_precio'              => 'nullable',
-                'charging_time_hrs'         => 'nullable',
-                'towing_capacity_precio'    => 'nullable',
-                'precio_hp'                 => 'nullable',
-                'precio_lb_pie'             => 'nullable',
-                'payload_precio'            => 'nullable',
-                'n_airbags'                 => 'nullable',
-                'n_adas'                    => 'nullable',
-                'engine_brand'              => 'nullable',
+                'codigo' => 'nullable',
+                'company' => 'required',
+                'model' => 'nullable',
+                'version' => 'nullable',
+                'year' => 'nullable',
+                'price' => 'nullable',
+                'bonus' => 'nullable',
+                'price_with_bonus' => 'nullable',
+                'sales_model_ytd_2025' => 'nullable',
+                'sales_version_ytd_2025' => 'nullable',
+                'market_share_by_segment' => 'nullable',
+                'foton' => 'nullable',
+                'origin' => 'nullable',
+                'avaliable' => 'nullable',
+                'segment' => 'nullable',
+                'sub_segment' => 'nullable',
+                'bodywork' => 'nullable',
+                'drive' => 'nullable',
+                'energy_system' => 'nullable',
+                'engine_baterry' => 'nullable',
+                'displacement' => 'nullable',
+                'battery_capacity_kw_h' => 'nullable',
+                'transmission' => 'nullable',
+                'turbo' => 'nullable',
+                'autonomy' => 'nullable',
+                'aceleration_time' => 'nullable',
+                'maximum_speed' => 'nullable',
+                'hp' => 'nullable',
+                'lb_ft' => 'nullable',
+                'long' => 'nullable',
+                'tank' => 'nullable',
+                'payload_capacity' => 'nullable',
+                'towing_capacity' => 'nullable',
+                'seats' => 'nullable',
+                'vol_m3' => 'nullable',
+                'class' => 'nullable',
+                'gwv' => 'nullable',
+                'emission_standard' => 'nullable',
+                'range' => 'nullable',
+                'range_precio' => 'nullable',
+                'charging_time_hrs' => 'nullable',
+                'towing_capacity_precio' => 'nullable',
+                'precio_hp' => 'nullable',
+                'precio_lb_pie' => 'nullable',
+                'payload_precio' => 'nullable',
+                'n_airbags' => 'nullable',
+                'n_adas' => 'nullable',
+                'engine_brand' => 'nullable',
             ];
 
             $attributes = [
-                'codigo'            => 'id',
-                'company'           => 'Company',
-                'model'             => 'Model',
-                'version'           => 'Version',
-                'year'              => 'Year',
-                'price'             => 'Price',
-                'bonus'             => 'Bonus',
-                'price_with_bonus'  => 'Price With Bonus',
+                'codigo' => 'id',
+                'company' => 'Company',
+                'model' => 'Model',
+                'version' => 'Version',
+                'year' => 'Year',
+                'price' => 'Price',
+                'bonus' => 'Bonus',
+                'price_with_bonus' => 'Price With Bonus',
             ];
 
             $validator = Validator::make(
@@ -356,9 +385,9 @@ class ComparativosImporter implements ExcelSourceImporter
                 throw ValidationException::withMessages([
                     'archivo' => [
                         'Error en la fila Excel '
-                            . ($index + 2)
-                            . ': '
-                            . implode(' ', $validator->errors()->all()),
+                            .($index + 2)
+                            .': '
+                            .implode(' ', $validator->errors()->all()),
                     ],
                 ]);
             }
@@ -496,7 +525,7 @@ class ComparativosImporter implements ExcelSourceImporter
         }
 
         if (
-            !is_numeric($value)
+            ! is_numeric($value)
             || (float) $value != (int) $value
         ) {
             return null;
@@ -537,7 +566,7 @@ class ComparativosImporter implements ExcelSourceImporter
                 : str_replace(',', '.', $value);
         }
 
-        if (!is_numeric($value)) {
+        if (! is_numeric($value)) {
             return null;
         }
 
