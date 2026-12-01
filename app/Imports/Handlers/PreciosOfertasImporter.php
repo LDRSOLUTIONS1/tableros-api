@@ -89,7 +89,7 @@ class PreciosOfertasImporter implements ExcelSourceImporter
             ];
 
             $rules = [
-                'company'             => 'required',
+                'company'             => 'nullable',
                 'model'               => 'nullable',
                 'version'             => 'nullable',
                 'foton'               => 'nullable',
