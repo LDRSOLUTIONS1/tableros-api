@@ -3,6 +3,7 @@
 namespace App\Imports\Handlers;
 
 use App\Contracts\ExcelSourceImporter;
+use App\Imports\Concerns\TracksImportOccurrences;
 use App\Support\ExcelValidation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class BaseIdentificacionClustersImporter implements ExcelSourceImporter
 {
+    use TracksImportOccurrences;
+
     public function templateHeadings(): array
     {
         return [
@@ -45,8 +48,8 @@ class BaseIdentificacionClustersImporter implements ExcelSourceImporter
 
     public function import(Collection $rows, int $versionId): int
     {
+        $this->resetOccurrencesIfNotChunking();
         $records = [];
-        $occurrences = [];
         $now = now()->toDateTimeString();
 
         foreach ($rows as $index => $row) {
@@ -145,10 +148,8 @@ class BaseIdentificacionClustersImporter implements ExcelSourceImporter
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
             );
 
-            $occurrences[$baseKey] = ($occurrences[$baseKey] ?? 0) + 1;
-
             $identity = array_merge($baseIdentity, [
-                'ocurrencia' => $occurrences[$baseKey],
+                'ocurrencia' => $this->nextOccurrence($baseKey),
             ]);
 
             $registroHash = hash(

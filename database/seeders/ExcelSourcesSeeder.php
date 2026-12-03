@@ -112,6 +112,57 @@ class ExcelSourcesSeeder extends Seeder
                 'nombre' => 'Wholesale (WS)',
                 'descripcion' => 'Ventas mayoreo (wholesale) por cliente, VIN relacionado, segmento y ubicación.',
             ],
+
+            // INVENTARIOS DE LA INDUSTRIA
+            [
+                'codigo' => 'BASE_INVENTARIOS_INDUSTRIA',
+                'nombre' => 'Inventarios de la industria (BASE)',
+                'descripcion' => 'Base multi-hoja (PN, IMP, EXPO, VNTA) de producción, importación, exportación y ventas de la industria.',
+            ],
+
+            // VEHÍCULOS PESADOS
+            [
+                'codigo' => 'COMPARATIVOS_PESADOS',
+                'nombre' => 'Comparativos pesados',
+                'descripcion' => 'Especificaciones técnicas, precios y capacidades de vehículos pesados y competidores.',
+            ],
+            [
+                'codigo' => 'IMAGENES_PESADOS',
+                'nombre' => 'Imágenes de pesados',
+                'descripcion' => 'Fotografías de unidades y logotipos de marcas de vehículos pesados.',
+            ],
+            [
+                'codigo' => 'PROMOCIONES_PESADOS',
+                'nombre' => 'Promociones pesados',
+                'descripcion' => 'Precios, bonos, meses sin intereses, comisión por apertura y tasas de interés de vehículos pesados.',
+            ],
+            [
+                'codigo' => 'VENTAS_ANPACT',
+                'nombre' => 'Ventas ANPACT',
+                'descripcion' => 'Histórico de ventas mayoreo y menudeo ANPACT por fecha, segmento y clase.',
+            ],
+            [
+                'codigo' => 'VENTAS_MODELOS_FOTON',
+                'nombre' => 'Ventas de modelos de FOTON',
+                'descripcion' => 'Ventas por modelo de FOTON, tipo de venta (mayoreo/menudeo), clase y segmento.',
+            ],
+            [
+                'codigo' => 'VENTAS_PESADOS_ENERGIA',
+                'nombre' => 'Ventas de vehículos pesados por energía',
+                'descripcion' => 'Ventas al menudeo y mayoreo de vehículos pesados desglosadas por fuente de energía.',
+            ],
+            [
+                'codigo' => 'VENTAS_VEHICULOS_PESADOS',
+                'nombre' => 'Ventas de vehículos pesados',
+                'descripcion' => 'Ventas al menudeo y mayoreo de vehículos pesados por marca, segmento y clase.',
+            ],
+
+            // ARCHIVO DE AVANCES
+            [
+                'codigo' => 'AVANCES_BASE_LIGEROS',
+                'nombre' => 'Avances - Base ligeros',
+                'descripcion' => 'Base de avances de vehículos ligeros por marca/modelo (BASE_LIGEROS) y acumulado mensual (AÑOS).',
+            ],
         ];
 
         DB::transaction(function () use ($registros) {

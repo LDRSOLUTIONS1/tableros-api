@@ -78,58 +78,75 @@ class EmplacamientosImporter implements ExcelSourceImporter
                 'estructura' => $this->textOrNull($row['estructura'] ?? null),
             ];
 
-            $rules = [
-                'empresa' => ['nullable', 'string', 'max:255'],
-                'rfc' => ['nullable', 'string', 'max:50'],
-                'id_registro' => ['required', 'integer', 'min:1'],
-                'estado' => ['nullable', 'string', 'max:100'],
-                'departamento' => ['nullable', 'string', 'max:150'],
-                'registro' => ['nullable', 'date_format:Y-m-d'],
-                'modelo' => ['nullable', 'integer', 'between:1900,2100'],
-                'marca' => ['nullable', 'string', 'max:100'],
-                'clase' => ['nullable', 'string', 'max:150'],
-                'estructura' => ['nullable', 'string', 'max:100'],
-            ];
+            // Vía rápida para archivos masivos (500k+ filas): evita instanciar
+            // Validator::make() en cada fila válida y conserva mensajes idénticos si falla.
+            $rawRegistroHasText = $data['registro'] === null && $this->textOrNull($rawRegistro) !== null;
+            $isValidFast = $data['id_registro'] !== null
+                && $data['id_registro'] >= 1
+                && ! $rawRegistroHasText
+                && ($data['modelo'] === null || ($data['modelo'] >= 1900 && $data['modelo'] <= 2100))
+                && ($data['empresa'] === null || mb_strlen($data['empresa']) <= 255)
+                && ($data['rfc'] === null || mb_strlen($data['rfc']) <= 50)
+                && ($data['estado'] === null || mb_strlen($data['estado']) <= 100)
+                && ($data['departamento'] === null || mb_strlen($data['departamento']) <= 150)
+                && ($data['marca'] === null || mb_strlen($data['marca']) <= 100)
+                && ($data['clase'] === null || mb_strlen($data['clase']) <= 150)
+                && ($data['estructura'] === null || mb_strlen($data['estructura']) <= 100);
 
-            $attributes = [
-                'empresa' => 'empresa',
-                'rfc' => 'RFC',
-                'id_registro' => 'id',
-                'estado' => 'estado',
-                'departamento' => 'departamento',
-                'registro' => 'registro',
-                'modelo' => 'modelo',
-                'marca' => 'marca',
-                'clase' => 'clase',
-                'estructura' => 'estructura',
-            ];
+            if (! $isValidFast) {
+                $rules = [
+                    'empresa' => ['nullable', 'string', 'max:255'],
+                    'rfc' => ['nullable', 'string', 'max:50'],
+                    'id_registro' => ['required', 'integer', 'min:1'],
+                    'estado' => ['nullable', 'string', 'max:100'],
+                    'departamento' => ['nullable', 'string', 'max:150'],
+                    'registro' => ['nullable', 'date_format:Y-m-d'],
+                    'modelo' => ['nullable', 'integer', 'between:1900,2100'],
+                    'marca' => ['nullable', 'string', 'max:100'],
+                    'clase' => ['nullable', 'string', 'max:150'],
+                    'estructura' => ['nullable', 'string', 'max:100'],
+                ];
 
-            $validator = Validator::make(
-                $data,
-                $rules,
-                ExcelValidation::messages(),
-                $attributes
-            );
+                $attributes = [
+                    'empresa' => 'empresa',
+                    'rfc' => 'RFC',
+                    'id_registro' => 'id',
+                    'estado' => 'estado',
+                    'departamento' => 'departamento',
+                    'registro' => 'registro',
+                    'modelo' => 'modelo',
+                    'marca' => 'marca',
+                    'clase' => 'clase',
+                    'estructura' => 'estructura',
+                ];
 
-            // Fecha con valor pero no interpretable.
-            $validator->after(function ($validator) use ($rawRegistro, $data) {
-                if ($data['registro'] === null && $this->textOrNull($rawRegistro) !== null) {
-                    $validator->errors()->add(
-                        'registro',
-                        'El campo registro debe ser una fecha válida (dd/mm/aaaa).'
-                    );
+                $validator = Validator::make(
+                    $data,
+                    $rules,
+                    ExcelValidation::messages(),
+                    $attributes
+                );
+
+                // Fecha con valor pero no interpretable.
+                $validator->after(function ($validator) use ($rawRegistroHasText) {
+                    if ($rawRegistroHasText) {
+                        $validator->errors()->add(
+                            'registro',
+                            'El campo registro debe ser una fecha válida (dd/mm/aaaa).'
+                        );
+                    }
+                });
+
+                if ($validator->fails()) {
+                    throw ValidationException::withMessages([
+                        'archivo' => [
+                            'Error en la fila Excel '
+                                .($index + 2)
+                                .': '
+                                .implode(' ', $validator->errors()->all()),
+                        ],
+                    ]);
                 }
-            });
-
-            if ($validator->fails()) {
-                throw ValidationException::withMessages([
-                    'archivo' => [
-                        'Error en la fila Excel '
-                            .($index + 2)
-                            .': '
-                            .implode(' ', $validator->errors()->all()),
-                    ],
-                ]);
             }
 
             $identity = [

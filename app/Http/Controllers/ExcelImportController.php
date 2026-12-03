@@ -45,18 +45,21 @@ class ExcelImportController extends Controller
             ], 422);
         }
 
+        $maxUploadKb = max((int) config('excel_import.max_upload_kb', 65536), 1024);
+        $maxUploadMb = (int) round($maxUploadKb / 1024);
+
         $request->validate([
             'archivo' => [
                 'required',
                 'file',
                 'mimes:xlsx,xls,csv',
-                'max:20480',
+                'max:' . $maxUploadKb,
             ],
         ], [
             'archivo.required' => 'Debes seleccionar un archivo.',
             'archivo.file' => 'El archivo no se recibió correctamente.',
             'archivo.mimes' => 'El archivo debe ser XLSX, XLS o CSV.',
-            'archivo.max' => 'El archivo no debe superar los 20 MB.',
+            'archivo.max' => "El archivo no debe superar los {$maxUploadMb} MB.",
         ]);
 
         $file = $request->file('archivo');

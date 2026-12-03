@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\ExcelSource;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Exports\ExcelSourceLayoutExport;
 use Illuminate\Support\Str;
+use App\Http\Controllers\Controller;
 use App\Contracts\ExcelSourceImporter;
+use App\Contracts\MultiSheetExcelSourceImporter;
+use App\Exports\ExcelSourceLayoutExport;
+use App\Exports\ExcelSourceMultiSheetLayoutExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\PowerBiDashboard;
 
@@ -124,6 +126,22 @@ class ImportacionesController extends Controller
         }
 
         $handler = app($handlerClass);
+        $filename = Str::slug($excelSource->codigo) . '-layout.xlsx';
+
+        if ($handler instanceof MultiSheetExcelSourceImporter) {
+            $sheets = $handler->templateSheets();
+
+            if (empty($sheets)) {
+                return response()->json([
+                    'message' => 'Esta fuente no tiene un layout configurado.',
+                ], 422);
+            }
+
+            return Excel::download(
+                new ExcelSourceMultiSheetLayoutExport($sheets),
+                $filename
+            );
+        }
 
         $headings = $handler->templateHeadings();
 
@@ -132,8 +150,6 @@ class ImportacionesController extends Controller
                 'message' => 'Esta fuente no tiene un layout configurado.',
             ], 422);
         }
-
-        $filename = Str::slug($excelSource->codigo) . '-layout.xlsx';
 
         return Excel::download(
             new ExcelSourceLayoutExport($headings),

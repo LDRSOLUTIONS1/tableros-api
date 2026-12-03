@@ -55,62 +55,63 @@ class XlsxTrailingRowsCleaner
             }
 
             try {
-                $sheetPath = $this->firstWorksheetPath($zip);
-                $xml = $zip->getFromName($sheetPath);
+                foreach ($this->allWorksheetPaths($zip) as $sheetPath) {
+                    $xml = $zip->getFromName($sheetPath);
 
-                if (!is_string($xml)) {
-                    throw new RuntimeException(
-                        'No fue posible leer la hoja de Excel.'
+                    if (!is_string($xml)) {
+                        throw new RuntimeException(
+                            'No fue posible leer la hoja de Excel.'
+                        );
+                    }
+
+                    [$lastRow, $lastColumn] = $this->findDataBounds($xml);
+
+                    $lastRow = max(1, $lastRow);
+
+                    $rowPattern = '/<row\b[^>]*\/>|<row\b[^>]*>.*?<\/row>/s';
+
+                    $cleanXml = preg_replace_callback(
+                        $rowPattern,
+                        function ($match) use ($lastRow) {
+                            if (!preg_match(
+                                '/\br="(\d+)"/',
+                                $match[0],
+                                $row
+                            )) {
+                                return $match[0];
+                            }
+
+                            return (int) $row[1] > $lastRow
+                                ? ''
+                                : $match[0];
+                        },
+                        $xml
                     );
-                }
 
-                [$lastRow, $lastColumn] = $this->findDataBounds($xml);
+                    if (!is_string($cleanXml)) {
+                        throw new RuntimeException(
+                            'No fue posible limpiar el rango de Excel.'
+                        );
+                    }
 
-                $lastRow = max(1, $lastRow);
+                    $cleanXml = preg_replace(
+                        '/<dimension\b[^>]*\/>/',
+                        '<dimension ref="A1:'
+                            . $lastColumn
+                            . $lastRow
+                            . '"/>',
+                        $cleanXml,
+                        1
+                    ) ?? $cleanXml;
 
-                $rowPattern = '/<row\b[^>]*\/>|<row\b[^>]*>.*?<\/row>/s';
-
-                $cleanXml = preg_replace_callback(
-                    $rowPattern,
-                    function ($match) use ($lastRow) {
-                        if (!preg_match(
-                            '/\br="(\d+)"/',
-                            $match[0],
-                            $row
-                        )) {
-                            return $match[0];
-                        }
-
-                        return (int) $row[1] > $lastRow
-                            ? ''
-                            : $match[0];
-                    },
-                    $xml
-                );
-
-                if (!is_string($cleanXml)) {
-                    throw new RuntimeException(
-                        'No fue posible limpiar el rango de Excel.'
-                    );
-                }
-
-                $cleanXml = preg_replace(
-                    '/<dimension\b[^>]*\/>/',
-                    '<dimension ref="A1:'
-                        . $lastColumn
-                        . $lastRow
-                        . '"/>',
-                    $cleanXml,
-                    1
-                ) ?? $cleanXml;
-
-                if (
-                    !$zip->deleteName($sheetPath)
-                    || !$zip->addFromString($sheetPath, $cleanXml)
-                ) {
-                    throw new RuntimeException(
-                        'No fue posible actualizar la hoja de Excel.'
-                    );
+                    if (
+                        !$zip->deleteName($sheetPath)
+                        || !$zip->addFromString($sheetPath, $cleanXml)
+                    ) {
+                        throw new RuntimeException(
+                            'No fue posible actualizar la hoja de Excel.'
+                        );
+                    }
                 }
             } finally {
                 $zip->close();
@@ -207,14 +208,14 @@ class XlsxTrailingRowsCleaner
     }
 
     /**
-     * Localiza la ruta XML de la primera hoja del libro mediante las relaciones
-     * internas del XLSX, sin asumir que el archivo se llama sheet1.xml.
+     * Localiza las rutas XML de todas las hojas del libro mediante las relaciones
+     * internas del XLSX.
      *
      * @param ZipArchive $zip Archivo XLSX abierto como ZIP.
-     * @return string Ruta interna del XML de la primera hoja.
-     * @throws RuntimeException Si la estructura del libro no es válida o no encuentra la hoja.
+     * @return list<string>
+     * @throws RuntimeException Si la estructura del libro no es válida o no encuentra hojas.
      */
-    private function firstWorksheetPath(ZipArchive $zip): string
+    private function allWorksheetPaths(ZipArchive $zip): array
     {
         $workbookXml = $zip->getFromName('xl/workbook.xml');
         $relationsXml = $zip->getFromName(
@@ -260,30 +261,34 @@ class XlsxTrailingRowsCleaner
             );
         }
 
-        $attributes = $sheets[0]->attributes(
-            'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-        );
-
-        $relationshipId = (string) $attributes['id'];
-
         $relations->registerXPathNamespace(
             'pkg',
             'http://schemas.openxmlformats.org/package/2006/relationships'
         );
 
+        $relationTargets = [];
+
         foreach (
             $relations->xpath('/pkg:Relationships/pkg:Relationship')
             as $relation
         ) {
-            if ((string) $relation['Id'] !== $relationshipId) {
+            $relationTargets[(string) $relation['Id']] = (string) $relation['Target'];
+        }
+
+        $paths = [];
+
+        foreach ($sheets as $sheet) {
+            $attributes = $sheet->attributes(
+                'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+            );
+
+            $relationshipId = (string) $attributes['id'];
+
+            if (!isset($relationTargets[$relationshipId])) {
                 continue;
             }
 
-            $target = str_replace(
-                '\\',
-                '/',
-                (string) $relation['Target']
-            );
+            $target = str_replace('\\', '/', $relationTargets[$relationshipId]);
 
             $path = str_starts_with($target, '/')
                 ? ltrim($target, '/')
@@ -303,12 +308,20 @@ class XlsxTrailingRowsCleaner
                 }
             }
 
-            return implode('/', $segments);
+            $resolved = implode('/', $segments);
+
+            if ($zip->locateName($resolved) !== false) {
+                $paths[] = $resolved;
+            }
         }
 
-        throw new RuntimeException(
-            'No fue posible localizar la primera hoja de Excel.'
-        );
+        if (empty($paths)) {
+            throw new RuntimeException(
+                'No fue posible localizar las hojas de Excel.'
+            );
+        }
+
+        return array_values(array_unique($paths));
     }
 
     /**

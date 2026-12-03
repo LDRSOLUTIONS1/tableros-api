@@ -23,6 +23,16 @@ use App\Imports\Handlers\ProduccionPdnImporter;
 use App\Imports\Handlers\RetailImporter;
 use App\Imports\Handlers\WholesaleImporter;
 
+use App\Imports\Handlers\BaseInventariosIndustriaImporter;
+use App\Imports\Handlers\ComparativosPesadosImporter;
+use App\Imports\Handlers\ImagenesPesadosImporter;
+use App\Imports\Handlers\PromocionesPesadosImporter;
+use App\Imports\Handlers\VentasAnpactImporter;
+use App\Imports\Handlers\VentasModelosFotonImporter;
+use App\Imports\Handlers\VentasVehiculosPesadosEnergiaImporter;
+use App\Imports\Handlers\VentasVehiculosPesadosImporter;
+use App\Imports\Handlers\AvancesBaseLigerosImporter;
+
 
 
 return [
@@ -49,6 +59,18 @@ return [
     'PRODUCCION_PDN'                => ProduccionPdnImporter::class,
     'RETAIL'                        => RetailImporter::class,
     'WHOLESALE'                     => WholesaleImporter::class,
+
+    'BASE_INVENTARIOS_INDUSTRIA'    => BaseInventariosIndustriaImporter::class,
+
+    'COMPARATIVOS_PESADOS'          => ComparativosPesadosImporter::class,
+    'IMAGENES_PESADOS'              => ImagenesPesadosImporter::class,
+    'PROMOCIONES_PESADOS'           => PromocionesPesadosImporter::class,
+    'VENTAS_ANPACT'                 => VentasAnpactImporter::class,
+    'VENTAS_MODELOS_FOTON'          => VentasModelosFotonImporter::class,
+    'VENTAS_PESADOS_ENERGIA'        => VentasVehiculosPesadosEnergiaImporter::class,
+    'VENTAS_VEHICULOS_PESADOS'      => VentasVehiculosPesadosImporter::class,
+
+    'AVANCES_BASE_LIGEROS'          => AvancesBaseLigerosImporter::class,
 
 
 ];

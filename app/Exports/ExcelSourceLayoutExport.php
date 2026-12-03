@@ -21,7 +21,8 @@ class ExcelSourceLayoutExport implements
     WithStyles
 {
     public function __construct(
-        private array $headings
+        private array $headings,
+        private string $sheetTitle = 'Carga'
     ) {}
 
     public function array(): array
@@ -40,7 +41,7 @@ class ExcelSourceLayoutExport implements
 
     public function title(): string
     {
-        return 'Carga';
+        return $this->sheetTitle;
     }
 
     public function styles(Worksheet $sheet): array

@@ -23,6 +23,16 @@ use App\Models\ProduccionPdn;
 use App\Models\Retail;
 use App\Models\Wholesale;
 
+use App\Models\BaseInventariosIndustria;
+use App\Models\ComparativosPesados;
+use App\Models\ImagenesPesados;
+use App\Models\PromocionesPesados;
+use App\Models\VentasAnpact;
+use App\Models\VentasModelosFoton;
+use App\Models\VentasVehiculosPesadosEnergia;
+use App\Models\VentasVehiculosPesados;
+use App\Models\AvancesBaseLigeros;
+
 return [
     'EXPORTACION' => [
         'model' => ExportacionVehiculo::class,
@@ -103,6 +113,45 @@ return [
     'WHOLESALE' => [
         'model' => Wholesale::class,
         'label' => 'Ventas Wholesale (WS)',
+    ],
+
+    'BASE_INVENTARIOS_INDUSTRIA' => [
+        'model' => BaseInventariosIndustria::class,
+        'label' => 'Inventarios de la industria (BASE)',
+    ],
+
+    'COMPARATIVOS_PESADOS' => [
+        'model' => ComparativosPesados::class,
+        'label' => 'Comparativos pesados',
+    ],
+    'IMAGENES_PESADOS' => [
+        'model' => ImagenesPesados::class,
+        'label' => 'Imágenes de pesados',
+    ],
+    'PROMOCIONES_PESADOS' => [
+        'model' => PromocionesPesados::class,
+        'label' => 'Promociones pesados',
+    ],
+    'VENTAS_ANPACT' => [
+        'model' => VentasAnpact::class,
+        'label' => 'Ventas ANPACT',
+    ],
+    'VENTAS_MODELOS_FOTON' => [
+        'model' => VentasModelosFoton::class,
+        'label' => 'Ventas de modelos de FOTON',
+    ],
+    'VENTAS_PESADOS_ENERGIA' => [
+        'model' => VentasVehiculosPesadosEnergia::class,
+        'label' => 'Ventas de vehículos pesados por energía',
+    ],
+    'VENTAS_VEHICULOS_PESADOS' => [
+        'model' => VentasVehiculosPesados::class,
+        'label' => 'Ventas de vehículos pesados',
+    ],
+
+    'AVANCES_BASE_LIGEROS' => [
+        'model' => AvancesBaseLigeros::class,
+        'label' => 'Avances - Base ligeros',
     ],
 
 ];
