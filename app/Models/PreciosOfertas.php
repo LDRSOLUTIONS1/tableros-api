@@ -12,6 +12,7 @@ class PreciosOfertas extends Model
     protected $fillable = [
         'excel_import_version_id',
         'registro_hash',
+        'codigo',
         'company',
         'model',
         'version',
@@ -23,13 +24,15 @@ class PreciosOfertas extends Model
         'tasas_de_interes',
     ];
 
-    protected $casts = [
-        'precio' => 'integer',
-        'bono' => 'integer',
-        'meses_sin_intereses' => 'integer',
-        'cargo_por_apertura' => 'decimal:2',
-        'tasas_de_interes' => 'decimal:2',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'precio' => 'integer',
+            'bono' => 'integer',
+            'cargo_por_apertura' => 'decimal:4',
+            'tasas_de_interes' => 'decimal:4',
+        ];
+    }
 
     public function version(): BelongsTo
     {
